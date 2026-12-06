@@ -1,0 +1,14 @@
+table inet acl {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ip saddr 172.20.10.14 counter packets 3 bytes 252 drop
+		ct state established,related counter packets 36985 bytes 52625567 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 udp dport 10000-10099 counter packets 2 bytes 64 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 tcp dport 10000 counter packets 2 bytes 120 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 udp dport 5004 counter packets 2 bytes 64 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 tcp dport 5004 counter packets 2 bytes 120 accept
+		ip saddr 172.20.10.13 ip daddr 172.20.20.13 tcp dport 5201 counter packets 4 bytes 240 accept
+		ip saddr { 172.20.10.11, 172.20.10.12, 172.20.10.13 } ip daddr 172.20.20.0/24 ip protocol icmp counter packets 1 bytes 84 accept
+		counter packets 0 bytes 0 drop
+	}
+}

@@ -1,0 +1,16 @@
+# TYPE qos_bytes_total counter
+# TYPE qos_packets_total counter
+# TYPE qos_dropped_total counter
+# TYPE qos_overlimits_total counter
+qos_bytes_total{classe="voip"} 252592
+qos_packets_total{classe="voip"} 1252
+qos_dropped_total{classe="voip"} 0
+qos_overlimits_total{classe="voip"} 0
+qos_bytes_total{classe="video"} 15435002
+qos_packets_total{classe="video"} 10361
+qos_dropped_total{classe="video"} 0
+qos_overlimits_total{classe="video"} 19
+qos_bytes_total{classe="best_effort"} 37075584
+qos_packets_total{classe="best_effort"} 24590
+qos_dropped_total{classe="best_effort"} 0
+qos_overlimits_total{classe="best_effort"} 12501

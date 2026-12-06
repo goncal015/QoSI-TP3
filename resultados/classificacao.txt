@@ -1,0 +1,8 @@
+table ip classificacao {
+	chain forward {
+		type filter hook forward priority mangle; policy accept;
+		iifname "vnf_cls-eth0" ip dscp set cs0
+		iifname "vnf_cls-eth0" udp dport 10000-10099 counter packets 2506 bytes 470348 ip dscp set ef
+		iifname "vnf_cls-eth0" udp dport 5004 counter packets 13815 bytes 20386608 ip dscp set af41
+	}
+}

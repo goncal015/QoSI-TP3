@@ -1,0 +1,30 @@
+
+=== SEM_QOS ===
+
+Fluxo: voip
+Debito: 0.0800 Mbit/s
+Jitter: 1.5643 ms
+Perdas: 0.0000%
+
+Fluxo: video
+Debito: 3.9999 Mbit/s
+Jitter: 1.1261 ms
+Perdas: 0.1882%
+
+Fluxo: dados
+Debito: 5.5340 Mbit/s
+
+=== COM_QOS ===
+
+Fluxo: voip
+Debito: 0.0800 Mbit/s
+Jitter: 0.1296 ms
+Perdas: 0.0000%
+
+Fluxo: video
+Debito: 3.9999 Mbit/s
+Jitter: 0.0792 ms
+Perdas: 0.0000%
+
+Fluxo: dados
+Debito: 5.0218 Mbit/s
