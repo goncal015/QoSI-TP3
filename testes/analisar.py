@@ -15,16 +15,18 @@ FIG_DIR = "resultados/graficos"
 os.makedirs(TAB_DIR, exist_ok=True)
 os.makedirs(FIG_DIR, exist_ok=True)
 
+
 def parse_iperf_udp(path):
     with open(path) as f:
         d = json.load(f)
     s = d["end"]["sum"]
     sent_mbps = s["bits_per_second"] / 1e6
     loss = s.get("lost_percent", 0.0)
-    # Debito efetivamente recebido (corrige sender: true)
+    # Debito efetivamente recebido no destino (corrige sender: true)
     recv_mbps = sent_mbps * (1.0 - loss / 100.0)
     jitter = s.get("jitter_ms", 0.0)
     return {"sent_mbps": sent_mbps, "recv_mbps": recv_mbps, "jitter_ms": jitter, "loss_pct": loss}
+
 
 def parse_iperf_tcp(path):
     with open(path) as f:
@@ -34,6 +36,7 @@ def parse_iperf_tcp(path):
     retrans = end.get("sum_sent", {}).get("retransmits", 0)
     return {"recv_mbps": s.get("bits_per_second", 0.0) / 1e6, "retransmits": retrans}
 
+
 def parse_ping(path):
     with open(path) as f:
         txt = f.read()
@@ -42,20 +45,32 @@ def parse_ping(path):
         return {"rtt_avg": 0.0, "rtt_mdev": 0.0}
     return {"rtt_avg": float(m.group(2)), "rtt_mdev": float(m.group(4))}
 
+
 def parse_tc(path):
+    if not os.path.exists(path):
+        return {"qdisc_drops": 0, "policer_drops": 0}
     with open(path) as f:
         txt = f.read()
+
     qdisc_drops = 0
     in_qdisc = False
+    ignorar_root_htb = False
+
     for line in txt.splitlines():
         if line.startswith("=== QDISCS ==="):
             in_qdisc = True
+            ignorar_root_htb = False
         elif line.startswith("=== FILTERS ==="):
             in_qdisc = False
         elif in_qdisc:
-            m = re.search(r"dropped (\d+)", line)
-            if m:
-                qdisc_drops += int(m.group(1))
+            if line.startswith("qdisc "):
+                # Ignora o agregador raiz HTB para nao contar os drops a dobrar
+                ignorar_root_htb = "qdisc htb 1: root" in line
+            elif not ignorar_root_htb:
+                m = re.search(r"dropped (\d+)", line)
+                if m:
+                    qdisc_drops += int(m.group(1))
+
     policer_drops = 0
     in_filt = False
     for line in txt.splitlines():
@@ -65,7 +80,9 @@ def parse_tc(path):
             m = re.search(r"dropped (\d+)", line)
             if m:
                 policer_drops += int(m.group(1))
+
     return {"qdisc_drops": qdisc_drops, "policer_drops": policer_drops}
+
 
 def stats(vals):
     n = len(vals)
@@ -77,6 +94,7 @@ def stats(vals):
     sd = math.sqrt(sum((x - mean) ** 2 for x in vals) / (n - 1))
     ci95 = 1.96 * sd / math.sqrt(n)
     return mean, ci95
+
 
 def agregar_grupo(prefixo):
     ping_files = sorted(glob.glob(f"{BASE}/{prefixo}_r*_ping.txt"))
@@ -111,6 +129,7 @@ def agregar_grupo(prefixo):
         res[f"{k}_ci"] = round(ci, 3)
     return res
 
+
 def escrever_csv(path, rows):
     if not rows:
         return
@@ -118,6 +137,7 @@ def escrever_csv(path, rows):
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
+
 
 # 1. Tabela Carga Variavel
 cenarios = ["L1_leve", "L2_moderada", "L3_congestionada", "L4_saturada"]
@@ -136,7 +156,7 @@ escrever_csv(f"{TAB_DIR}/tabela_policer.csv", [{"teste": "voip_3M_vs_1M", **r_po
 rows_wan = []
 for m in ["sem_qos", "com_qos"]:
     r = agregar_grupo(f"wan_{m}")
-    rows_wan.append({"cenario": "WAN_40ms_2pct_loss", "modo": m, **r})
+    rows_wan.append({"cenario": "WAN_bidirecional_netem", "modo": m, **r})
 escrever_csv(f"{TAB_DIR}/tabela_wan.csv", rows_wan)
 
 # 4. Tabela Otimizacao HTB
@@ -162,7 +182,7 @@ plt.errorbar(x - 0.05, sem_rtt, yerr=sem_ci, fmt="-o", capsize=4, label="Sem QoS
 plt.errorbar(x + 0.05, com_rtt, yerr=com_ci, fmt="-s", capsize=4, label="Com QoS (HTB + DiffServ)", color="#1f77b4")
 plt.xticks(x, labels_c)
 plt.ylabel("Latencia RTT Media (ms)")
-plt.title("Latencia VoIP sob Carga Crescente (IC 95%)")
+plt.title("Latencia RTT das Sondas ICMP sob Carga Crescente (IC 95%)")
 plt.grid(True, linestyle="--", alpha=0.5)
 plt.legend()
 plt.tight_layout()
@@ -172,14 +192,14 @@ plt.close()
 # Fig 2: Debito Recebido por Classe (Barras Empilhadas)
 w = 0.35
 fig, ax = plt.subplots(figsize=(8.5, 4.8))
-for idx, (modo, offset, hatch) in enumerate([("sem_qos", -w/2, "//"), ("com_qos", w/2, "")]):
+for idx, (modo, offset, hatch) in enumerate([("sem_qos", -w / 2, "//"), ("com_qos", w / 2, "")]):
     voip_v = np.array([next(r["voip_mbps"] for r in rows_carga if r["cenario"] == c and r["modo"] == modo) for c in cenarios])
     vid_v = np.array([next(r["video_mbps"] for r in rows_carga if r["cenario"] == c and r["modo"] == modo) for c in cenarios])
     tcp_v = np.array([next(r["tcp_mbps"] for r in rows_carga if r["cenario"] == c and r["modo"] == modo) for c in cenarios])
     lbl_suf = "Sem QoS" if modo == "sem_qos" else "Com QoS"
     ax.bar(x + offset, voip_v, w, label=f"VoIP ({lbl_suf})", color="#2ca02c", hatch=hatch, edgecolor="black")
     ax.bar(x + offset, vid_v, w, bottom=voip_v, label=f"Video ({lbl_suf})", color="#ff7f0e", hatch=hatch, edgecolor="black")
-    ax.bar(x + offset, tcp_v, w, bottom=voip_v+vid_v, label=f"Dados TCP ({lbl_suf})", color="#1f77b4", hatch=hatch, edgecolor="black")
+    ax.bar(x + offset, tcp_v, w, bottom=voip_v + vid_v, label=f"Dados TCP ({lbl_suf})", color="#1f77b4", hatch=hatch, edgecolor="black")
 
 ax.axhline(9.5, color="red", linestyle=":", linewidth=1.2, label="Capacidade Gargalo (9.5 Mbit/s)")
 ax.set_xticks(x)
@@ -196,8 +216,8 @@ plt.close()
 sem_loss = [next(r["video_loss_pct"] for r in rows_carga if r["cenario"] == c and r["modo"] == "sem_qos") for c in cenarios]
 com_loss = [next(r["video_loss_pct"] for r in rows_carga if r["cenario"] == c and r["modo"] == "com_qos") for c in cenarios]
 plt.figure(figsize=(7.5, 4.5))
-plt.bar(x - w/2, sem_loss, w, label="Sem QoS", color="#d62728")
-plt.bar(x + w/2, com_loss, w, label="Com QoS", color="#1f77b4")
+plt.bar(x - w / 2, sem_loss, w, label="Sem QoS", color="#d62728")
+plt.bar(x + w / 2, com_loss, w, label="Com QoS", color="#1f77b4")
 plt.xticks(x, labels_c)
 plt.ylabel("Perda de Pacotes Video (%)")
 plt.title("Perda de Pacotes no Fluxo de Video (AF41) por Nivel de Carga")
@@ -215,15 +235,15 @@ tcp_p = [r["tcp_mbps"] for r in rows_htb]
 rtt_p = [r["rtt_ms"] for r in rows_htb]
 
 fig, ax1 = plt.subplots(figsize=(7.5, 4.5))
-ax1.bar(xp - w/2, vid_p, w, label="Video Recebido (Mbit/s)", color="#ff7f0e")
-ax1.bar(xp + w/2, tcp_p, w, label="Dados TCP Recebido (Mbit/s)", color="#1f77b4")
+ax1.bar(xp - w / 2, vid_p, w, label="Video Recebido (Mbit/s)", color="#ff7f0e")
+ax1.bar(xp + w / 2, tcp_p, w, label="Dados TCP Recebido (Mbit/s)", color="#1f77b4")
 ax1.set_xticks(xp)
 ax1.set_xticklabels(labels_p)
 ax1.set_ylabel("Debito Recebido (Mbit/s)")
 ax1.set_ylim(0, 8)
 ax2 = ax1.twinx()
-ax2.plot(xp, rtt_p, "-o", color="#2ca02c", linewidth=2, label="RTT VoIP (ms)")
-ax2.set_ylabel("RTT VoIP (ms)", color="#2ca02c")
+ax2.plot(xp, rtt_p, "-o", color="#2ca02c", linewidth=2, label="RTT Sondas ICMP (ms)")
+ax2.set_ylabel("RTT Sondas ICMP (ms)", color="#2ca02c")
 ax2.set_ylim(0, 50)
 lines1, labels1 = ax1.get_legend_handles_labels()
 lines2, labels2 = ax2.get_legend_handles_labels()

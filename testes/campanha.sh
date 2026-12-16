@@ -17,9 +17,17 @@ for pair in "mn.s_voip:10000" "mn.s_video:5004" "mn.s_data:5201"; do
     docker exec "$c" bash -c "ss -tln | grep -q ':${p} ' || iperf3 -s -p ${p} -D"
 done
 
-# Detetar interface netem no r_core para restaurar no fim
-NETEM_DEV=$(docker exec mn.r_core sh -c "tc qdisc show | awk '/netem/ {print \$5; exit}'")
-NETEM_DEV=${NETEM_DEV:-r_core-eth1}
+guardar_tc() {
+    local destino="$1"
+    {
+        echo "=== CLASSES ==="
+        docker exec mn.vnf_qos tc -s class show dev vnf_qos-eth1
+        echo "=== QDISCS ==="
+        docker exec mn.vnf_qos tc -s qdisc show dev vnf_qos-eth1
+        echo "=== FILTERS ==="
+        docker exec mn.vnf_qos tc -s filter show dev vnf_qos-eth1 parent 1:
+    } > "$destino"
+}
 
 # ---------------------------------------------------------
 # PARTE A: Carga Variavel (L1 a L4) x (sem_qos vs com_qos)
@@ -51,15 +59,7 @@ for item in "${CENARIOS[@]}"; do
 
             wait "$P1" "$P2" "$P3"
             wait "$P_PING" || true
-
-            {
-                echo "=== CLASSES ==="
-                docker exec mn.vnf_qos tc -s class show dev vnf_qos-eth1
-                echo "=== QDISCS ==="
-                docker exec mn.vnf_qos tc -s qdisc show dev vnf_qos-eth1
-                echo "=== FILTERS ==="
-                docker exec mn.vnf_qos tc -s filter show dev vnf_qos-eth1 parent 1:
-            } > "${OUT}/${tag}_tc.txt"
+            guardar_tc "${OUT}/${tag}_tc.txt"
         done
     done
 done
@@ -77,20 +77,15 @@ for r in $(seq 1 3); do
     docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 10000 -b 3M -l 160 -t 10 -J > "${OUT}/${tag}_voip.json" &
     P2=$!
     wait "$P1" "$P2"
-
-    {
-        echo "=== CLASSES ==="
-        docker exec mn.vnf_qos tc -s class show dev vnf_qos-eth1
-        echo "=== FILTERS ==="
-        docker exec mn.vnf_qos tc -s filter show dev vnf_qos-eth1 parent 1:
-    } > "${OUT}/${tag}_tc.txt"
+    guardar_tc "${OUT}/${tag}_tc.txt"
 done
 
 # ---------------------------------------------------------
-# PARTE C: Degradacao WAN (netem delay 40ms jitter 10ms loss 2%)
+# PARTE C: Degradacao WAN Bidirecional (r_core-eth0 e r_core-eth1)
 # ---------------------------------------------------------
-echo "[Parte C] A aplicar degradacao WAN em mn.r_core ($NETEM_DEV)"
-docker exec mn.r_core tc qdisc replace dev "$NETEM_DEV" root netem delay 40ms 10ms loss 2% rate 100mbit
+echo "[Parte C] A aplicar degradacao WAN bidirecional em mn.r_core (20ms + 5ms jitter + 1% loss por sentido)"
+docker exec mn.r_core tc qdisc replace dev r_core-eth0 root netem delay 20ms 5ms loss 1% rate 100mbit
+docker exec mn.r_core tc qdisc replace dev r_core-eth1 root netem delay 20ms 5ms loss 1% rate 100mbit
 
 for modo in sem_qos com_qos; do
     for r in $(seq 1 3); do
@@ -109,11 +104,13 @@ for modo in sem_qos com_qos; do
 
         wait "$P1" "$P2" "$P3"
         wait "$P_PING" || true
+        guardar_tc "${OUT}/${tag}_tc.txt"
     done
 done
 
-# Restaurar atraso base do r_core
-docker exec mn.r_core tc qdisc replace dev "$NETEM_DEV" root netem delay 10ms rate 100mbit
+# Restaurar topologia base no r_core
+docker exec mn.r_core tc qdisc replace dev r_core-eth0 root netem delay 10ms rate 100mbit
+docker exec mn.r_core tc qdisc del dev r_core-eth1 root 2>/dev/null || true
 
 # ---------------------------------------------------------
 # PARTE D: Validacao Funcional da ACL (vnf_acl)
@@ -122,12 +119,15 @@ echo "[Parte D] Validacao ACL"
 {
     echo "=== ANTES ==="
     docker exec mn.vnf_acl nft list ruleset
-    # Tentar trafego nao autorizado a partir de c_data (porta bloqueada) e c_hacker (se existir)
+
+    # Trafego de host bloqueado (c_hacker) e porta nao autorizada (9999 UDP/TCP)
     docker exec mn.c_data ping -c 3 -W 1 172.20.20.13 >/dev/null 2>&1 || true
-    docker exec mn.c_data sh -c "echo teste | nc -u -w1 172.20.20.13 9999" >/dev/null 2>&1 || true
+    docker exec mn.c_data python3 -c "import socket; s=socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.sendto(b'teste', ('172.20.20.13', 9999)); s.close()" >/dev/null 2>&1 || true
+    docker exec mn.c_data python3 -c "import socket; s=socket.socket(); s.settimeout(1); s.connect_ex(('172.20.20.13', 9999)); s.close()" >/dev/null 2>&1 || true
     if docker ps --format '{{.Names}}' | grep -q '^mn\.c_hacker$'; then
         docker exec mn.c_hacker ping -c 3 -W 1 172.20.20.11 >/dev/null 2>&1 || true
     fi
+
     echo "=== DEPOIS ==="
     docker exec mn.vnf_acl nft list ruleset
 } > "${OUT}/acl_validacao.txt"
@@ -162,7 +162,11 @@ for perf in "${PERFIS[@]}"; do
 
         wait "$P1" "$P2" "$P3"
         wait "$P_PING" || true
+        guardar_tc "${OUT}/${tag}_tc.txt"
     done
 done
+
+# Repor perfil padrao com_qos
+docker exec -i mn.vnf_qos bash -s -- com_qos < vnfs/vnf_qos.sh >/dev/null
 
 echo "=== Campanha concluida! Resultados em $OUT ==="
