@@ -1,0 +1,8 @@
+=== CLASSES ===
+class tbf 1:1 parent 1: 
+
+=== QDISCS ===
+qdisc tbf 1: root refcnt 9 rate 9500Kbit burst 4Kb lat 400ms 
+ Sent 18525944 bytes 13294 pkt (dropped 46, overlimits 29436 requeues 0) 
+ backlog 0b 0p requeues 0
+=== FILTERS ===

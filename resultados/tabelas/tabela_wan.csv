@@ -1,0 +1,3 @@
+cenario,modo,rtt_ms,rtt_ms_ci,rtt_mdev_ms,rtt_mdev_ms_ci,voip_mbps,voip_mbps_ci,voip_sent_mbps,voip_sent_mbps_ci,voip_jitter_ms,voip_jitter_ms_ci,voip_loss_pct,voip_loss_pct_ci,video_mbps,video_mbps_ci,video_jitter_ms,video_jitter_ms_ci,video_loss_pct,video_loss_pct_ci,tcp_mbps,tcp_mbps_ci,qdisc_drops,qdisc_drops_ci,policer_drops,policer_drops_ci
+WAN_40ms_2pct_loss,sem_qos,348.105,13.191,115.123,17.581,0.08,0.0,0.08,0.0,7.922,2.048,0.0,0.0,3.996,0.004,2.269,0.228,0.103,0.088,4.867,0.134,0.0,0.0,0.0,0.0
+WAN_40ms_2pct_loss,com_qos,54.019,0.158,5.31,0.068,0.08,0.0,0.08,0.0,0.07,0.023,0.0,0.0,4.0,0.0,0.085,0.011,0.0,0.0,4.664,0.048,0.0,0.0,0.0,0.0
