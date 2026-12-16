@@ -3,13 +3,13 @@ table inet acl {
 	chain forward {
 		type filter hook forward priority filter; policy drop;
 		ip saddr 172.20.10.14 counter packets 3 bytes 252 drop
-		ct state established,related counter packets 773680 bytes 992760175 accept
-		ip saddr 172.20.10.11 ip daddr 172.20.20.11 udp dport 10000-10099 counter packets 53 bytes 1696 accept
-		ip saddr 172.20.10.11 ip daddr 172.20.20.11 tcp dport 10000 counter packets 56 bytes 3360 accept
-		ip saddr 172.20.10.12 ip daddr 172.20.20.12 udp dport 5004 counter packets 50 bytes 1600 accept
-		ip saddr 172.20.10.12 ip daddr 172.20.20.12 tcp dport 5004 counter packets 53 bytes 3180 accept
-		ip saddr 172.20.10.13 ip daddr 172.20.20.13 tcp dport 5201 counter packets 303 bytes 18180 accept
-		ip saddr { 172.20.10.11, 172.20.10.12, 172.20.10.13 } ip daddr 172.20.20.0/24 ip protocol icmp counter packets 52 bytes 4368 accept
+		ct state established,related counter packets 754985 bytes 965265693 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 udp dport 10000-10099 counter packets 51 bytes 1632 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 tcp dport 10000 counter packets 51 bytes 3060 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 udp dport 5004 counter packets 48 bytes 1536 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 tcp dport 5004 counter packets 48 bytes 2880 accept
+		ip saddr 172.20.10.13 ip daddr 172.20.20.13 tcp dport 5201 counter packets 289 bytes 17340 accept
+		ip saddr { 172.20.10.11, 172.20.10.12, 172.20.10.13 } ip daddr 172.20.20.0/24 ip protocol 1 counter packets 47 bytes 3948 accept
 		counter packets 0 bytes 0 drop
 	}
 }
@@ -18,13 +18,13 @@ table inet acl {
 	chain forward {
 		type filter hook forward priority filter; policy drop;
 		ip saddr 172.20.10.14 counter packets 6 bytes 504 drop
-		ct state established,related counter packets 773685 bytes 992760595 accept
-		ip saddr 172.20.10.11 ip daddr 172.20.20.11 udp dport 10000-10099 counter packets 53 bytes 1696 accept
-		ip saddr 172.20.10.11 ip daddr 172.20.20.11 tcp dport 10000 counter packets 56 bytes 3360 accept
-		ip saddr 172.20.10.12 ip daddr 172.20.20.12 udp dport 5004 counter packets 50 bytes 1600 accept
-		ip saddr 172.20.10.12 ip daddr 172.20.20.12 tcp dport 5004 counter packets 53 bytes 3180 accept
-		ip saddr 172.20.10.13 ip daddr 172.20.20.13 tcp dport 5201 counter packets 303 bytes 18180 accept
-		ip saddr { 172.20.10.11, 172.20.10.12, 172.20.10.13 } ip daddr 172.20.20.0/24 ip protocol icmp counter packets 53 bytes 4452 accept
-		counter packets 0 bytes 0 drop
+		ct state established,related counter packets 754990 bytes 965266113 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 udp dport 10000-10099 counter packets 51 bytes 1632 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 tcp dport 10000 counter packets 51 bytes 3060 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 udp dport 5004 counter packets 48 bytes 1536 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 tcp dport 5004 counter packets 48 bytes 2880 accept
+		ip saddr 172.20.10.13 ip daddr 172.20.20.13 tcp dport 5201 counter packets 289 bytes 17340 accept
+		ip saddr { 172.20.10.11, 172.20.10.12, 172.20.10.13 } ip daddr 172.20.20.0/24 ip protocol 1 counter packets 48 bytes 4032 accept
+		counter packets 2 bytes 93 drop
 	}
 }

@@ -3,6 +3,6 @@ class tbf 1:1 parent 1:
 
 === QDISCS ===
 qdisc tbf 1: root refcnt 9 rate 9500Kbit burst 4Kb lat 400ms 
- Sent 18776159 bytes 13497 pkt (dropped 180, overlimits 34029 requeues 0) 
+ Sent 19099352 bytes 13707 pkt (dropped 194, overlimits 34265 requeues 0) 
  backlog 0b 0p requeues 0
 === FILTERS ===

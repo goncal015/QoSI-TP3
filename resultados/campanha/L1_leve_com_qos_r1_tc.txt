@@ -1,14 +1,14 @@
 === CLASSES ===
 class htb 1:1 root rate 9500Kbit ceil 9500Kbit burst 1600b cburst 1600b 
- Sent 17690616 bytes 12666 pkt (dropped 0, overlimits 3609 requeues 0) 
+ Sent 17778433 bytes 12724 pkt (dropped 0, overlimits 3589 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 3600 borrowed: 0 giants: 0
- tokens: 18543 ctokens: 18543
+ lended: 3559 borrowed: 0 giants: 0
+ tokens: 20184 ctokens: 20184
 
 class htb 1:10 parent 1:1 leaf 10: prio 0 rate 1Mbit ceil 1Mbit burst 1600b cburst 1600b 
- Sent 189522 bytes 939 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 196872 bytes 1014 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 939 borrowed: 0 giants: 0
+ lended: 1014 borrowed: 0 giants: 0
  tokens: 174750 ctokens: 174750
 
 class htb 1:20 parent 1:1 leaf 20: prio 1 rate 5Mbit ceil 9Mbit burst 1600b cburst 1600b 
@@ -18,38 +18,38 @@ class htb 1:20 parent 1:1 leaf 20: prio 1 rate 5Mbit ceil 9Mbit burst 1600b cbur
  tokens: 2750 ctokens: 1528
 
 class htb 1:30 parent 1:1 leaf 30: prio 2 rate 2Mbit ceil 9500Kbit burst 1600b cburst 1600b 
- Sent 13641948 bytes 9136 pkt (dropped 0, overlimits 4325 requeues 0) 
+ Sent 13722415 bytes 9119 pkt (dropped 0, overlimits 4343 requeues 0) 
  backlog 0b 0p requeues 0
- lended: 1413 borrowed: 3600 giants: 0
- tokens: 87721 ctokens: 18543
+ lended: 1390 borrowed: 3559 giants: 0
+ tokens: 95875 ctokens: 20184
 
-class fq_codel 30:122 parent 30: 
+class fq_codel 30:d8 parent 30: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit 1448 count 0 lastcount 0 ldelay 2us
-class fq_codel 30:12d parent 30: 
+  deficit 1514 count 1 lastcount 1 ldelay 22.3ms
+class fq_codel 30:26c parent 30: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit 1448 count 0 lastcount 0 ldelay 0us
-class fq_codel 30:176 parent 30: 
+  deficit 1448 count 0 lastcount 0 ldelay 3us
+class fq_codel 30:399 parent 30: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  deficit 1315 count 0 lastcount 0 ldelay 1us
-class fq_codel 20:1fc parent 20: 
+  deficit 1249 count 0 lastcount 0 ldelay 1us
+class fq_codel 20:22f parent 20: 
  (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
   deficit -1474 count 0 lastcount 0 ldelay 1us
 === QDISCS ===
 qdisc htb 1: root refcnt 9 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
- Sent 17690616 bytes 12666 pkt (dropped 66, overlimits 7934 requeues 0) 
+ Sent 17778433 bytes 12724 pkt (dropped 68, overlimits 7932 requeues 0) 
  backlog 0b 0p requeues 0
 qdisc fq_codel 30: parent 1:30 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
- Sent 13641948 bytes 9136 pkt (dropped 66, overlimits 0 requeues 0) 
+ Sent 13722415 bytes 9119 pkt (dropped 68, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
-  maxpacket 3028 drop_overlimit 0 new_flow_count 341 ecn_mark 0
-  new_flows_len 1 old_flows_len 2
+  maxpacket 3028 drop_overlimit 0 new_flow_count 261 ecn_mark 0
+  new_flows_len 0 old_flows_len 3
 qdisc pfifo 10: parent 1:10 limit 20p
- Sent 189522 bytes 939 pkt (dropped 0, overlimits 0 requeues 0) 
+ Sent 196872 bytes 1014 pkt (dropped 0, overlimits 0 requeues 0) 
  backlog 0b 0p requeues 0
 qdisc fq_codel 20: parent 1:20 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
  Sent 3859146 bytes 2591 pkt (dropped 0, overlimits 0 requeues 0) 
@@ -59,13 +59,13 @@ qdisc fq_codel 20: parent 1:20 limit 10240p flows 1024 quantum 1514 target 5ms i
 === FILTERS ===
 filter protocol ip pref 1 u32 chain 0 
 filter protocol ip pref 1 u32 chain 0 fh 800: ht divisor 1 
-filter protocol ip pref 1 u32 chain 0 fh 800::800 order 2048 key ht 800 bkt 0 flowid 1:10 not_in_hw  (rule hit 8609 success 939)
-  match 00b80000/00fc0000 at 0 (success 939 ) 
+filter protocol ip pref 1 u32 chain 0 fh 800::800 order 2048 key ht 800 bkt 0 flowid 1:10 not_in_hw  (rule hit 8622 success 1014)
+  match 00b80000/00fc0000 at 0 (success 1014 ) 
  police 0x1 rate 1Mbit burst 16Kb mtu 2Kb action drop overhead 0b 
 	ref 1 bind 1  installed 15 sec used 0 sec firstused 15 sec
 
- Sent 189522 bytes 939 pkts (dropped 0, overlimits 0) 
+ Sent 196872 bytes 1014 pkts (dropped 0, overlimits 0) 
 filter protocol ip pref 2 u32 chain 0 
 filter protocol ip pref 2 u32 chain 0 fh 801: ht divisor 1 
-filter protocol ip pref 2 u32 chain 0 fh 801::800 order 2048 key ht 801 bkt 0 flowid 1:20 not_in_hw  (rule hit 7670 success 2591)
+filter protocol ip pref 2 u32 chain 0 fh 801::800 order 2048 key ht 801 bkt 0 flowid 1:20 not_in_hw  (rule hit 7608 success 2591)
   match 00880000/00fc0000 at 0 (success 2591 ) 
