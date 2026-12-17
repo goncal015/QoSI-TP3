@@ -3,11 +3,11 @@ set -e
 
 cd "$(dirname "$0")/.."
 
-# Uso: sudo ./scripts/teste_concorrente.sh <cenario> [com_qos|sem_qos] [duracao_s] [video_bw] [tcp_streams]
+# Uso: sudo ./testes/teste_concorrente.sh <cenario> [com_qos|sem_qos] [duracao_s] [video_bw] [tcp_streams]
 CENARIO=${1:?Indicar nome do cenario}
 MODO=${2:-com_qos}
 DURACAO=${3:-20}
-VIDEO_BW=${4:-4M}
+VIDEO_BW=${4:-6M}
 TCP_STREAMS=${5:-4}
 
 # Ajustar caminho se o vnf_qos.sh estiver noutra pasta
@@ -19,10 +19,10 @@ echo "=== Cenario: $CENARIO | Modo: $MODO | Video: $VIDEO_BW | TCP: ${TCP_STREAM
 
 # Aplicar configuracao real na vnf_qos (passa variaveis HTB se definidas)
 docker exec -i \
-    -e VIDEO_RATE="${VIDEO_RATE:-5mbit}" \
-    -e VIDEO_CEIL="${VIDEO_CEIL:-9mbit}" \
-    -e BE_RATE="${BE_RATE:-2mbit}" \
-    -e BE_CEIL="${BE_CEIL:-9500kbit}" \
+    -e VIDEO_RATE="${VIDEO_RATE:-6mbit}" \
+    -e VIDEO_CEIL="${VIDEO_CEIL:-12mbit}" \
+    -e BE_RATE="${BE_RATE:-3mbit}" \
+    -e BE_CEIL="${BE_CEIL:-14mbit}" \
     mn.vnf_qos bash -s -- "$MODO" < "$VNF_QOS_SH"
 
 # Latencia sob carga (RTT desde c_voip)
@@ -37,13 +37,13 @@ docker exec mn.c_data iperf3 \
 P1=$!
 
 docker exec mn.c_video iperf3 \
-    -c 172.20.20.12 -u -p 5004 \
+    -c 172.20.20.12 -u -p 8554 \
     -b "$VIDEO_BW" -t "$DURACAO" -J \
     > "resultados/${CENARIO}_video.json" &
 P2=$!
 
 docker exec mn.c_voip iperf3 \
-    -c 172.20.20.11 -u -p 10000 \
+    -c 172.20.20.11 -u -p 16384 \
     -b 80K -l 160 -t "$DURACAO" -J \
     > "resultados/${CENARIO}_voip.json" &
 P3=$!

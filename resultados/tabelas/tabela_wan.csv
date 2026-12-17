@@ -1,3 +1,3 @@
 cenario,modo,rtt_ms,rtt_ms_ci,rtt_mdev_ms,rtt_mdev_ms_ci,voip_mbps,voip_mbps_ci,voip_sent_mbps,voip_sent_mbps_ci,voip_jitter_ms,voip_jitter_ms_ci,voip_loss_pct,voip_loss_pct_ci,video_mbps,video_mbps_ci,video_jitter_ms,video_jitter_ms_ci,video_loss_pct,video_loss_pct_ci,tcp_mbps,tcp_mbps_ci,qdisc_drops,qdisc_drops_ci,policer_drops,policer_drops_ci
-WAN_bidirecional_netem,sem_qos,171.493,56.305,59.742,24.868,0.079,0.0,0.08,0.0,6.913,4.063,0.959,0.209,3.956,0.002,2.607,0.256,1.12,0.038,4.637,0.174,0.0,0.0,0.0,0.0
-WAN_bidirecional_netem,com_qos,52.92,0.335,3.291,0.149,0.079,0.0,0.08,0.0,2.577,0.46,0.888,0.251,3.956,0.005,2.623,0.191,1.1,0.116,4.528,0.117,92.333,6.232,0.0,0.0
+WAN_bidirecional_netem,sem_qos,105.843,32.269,42.341,25.189,0.08,0.0,0.08,0.0,7.144,1.503,0.675,0.184,5.936,0.003,2.133,0.17,1.068,0.044,6.407,0.355,0.0,0.0,0.0,0.0
+WAN_bidirecional_netem,com_qos,53.141,0.25,3.065,0.367,0.079,0.0,0.08,0.0,1.872,0.291,0.853,0.121,5.942,0.006,1.807,0.178,0.97,0.107,6.449,0.112,54.333,9.887,0.0,0.0

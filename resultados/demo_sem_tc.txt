@@ -2,7 +2,7 @@
 class tbf 1:1 parent 1: 
 
 === QDISCS ===
-qdisc tbf 1: root refcnt 9 rate 9500Kbit burst 4Kb lat 400ms 
- Sent 18446856 bytes 13288 pkt (dropped 138, overlimits 33001 requeues 0) 
+qdisc tbf 1: root refcnt 9 rate 14Mbit burst 6Kb lat 400ms 
+ Sent 27624619 bytes 19405 pkt (dropped 150, overlimits 48558 requeues 0) 
  backlog 0b 0p requeues 0
 === FILTERS (POLICER) ===

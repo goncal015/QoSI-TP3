@@ -3,8 +3,8 @@ import subprocess
 import re
 
 DEV = "vnf_qos-eth1"
-CLASSES = {"1:10": "voip", "1:20": "video", "1:30": "best_effort"}
-QDISCS = {"10:": "voip", "20:": "video", "30:": "best_effort"}
+CLASSES = {"1:100": "voip", "1:200": "video", "1:300": "best_effort"}
+QDISCS = {"100:": "voip", "200:": "video", "300:": "best_effort"}
 STAT_RE = re.compile(r"Sent (\d+) bytes (\d+) pkt \(dropped (\d+), overlimits (\d+)")
 
 

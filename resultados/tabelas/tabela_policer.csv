@@ -1,2 +1,2 @@
 teste,rtt_ms,rtt_ms_ci,rtt_mdev_ms,rtt_mdev_ms_ci,voip_mbps,voip_mbps_ci,voip_sent_mbps,voip_sent_mbps_ci,voip_jitter_ms,voip_jitter_ms_ci,voip_loss_pct,voip_loss_pct_ci,video_mbps,video_mbps_ci,video_jitter_ms,video_jitter_ms_ci,video_loss_pct,video_loss_pct_ci,tcp_mbps,tcp_mbps_ci,qdisc_drops,qdisc_drops_ci,policer_drops,policer_drops_ci
-voip_3M_vs_1M,0.0,0.0,0.0,0.0,0.802,0.001,3.0,0.0,0.482,0.042,73.265,0.02,0.0,0.0,0.0,0.0,0.0,0.0,7.924,0.037,186.0,4.933,17168.0,0.0
+voip_2M_vs_512k,0.0,0.0,0.0,0.0,0.419,0.0,2.0,0.0,0.339,0.114,79.05,0.003,0.0,0.0,0.0,0.0,0.0,0.0,12.428,0.026,101.0,1.132,12416.333,0.653

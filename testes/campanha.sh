@@ -11,7 +11,7 @@ mkdir -p "$OUT"
 echo "=== Campanha Experimental QoSI-TP3 (Duracao=${DURACAO}s | Reps=${REPS}) ==="
 
 # Garantir servidores iperf3 ativos
-for pair in "mn.s_voip:10000" "mn.s_video:5004" "mn.s_data:5201"; do
+for pair in "mn.s_voip:16384" "mn.s_video:8554" "mn.s_data:5201"; do
     c="${pair%%:*}"
     p="${pair##*:}"
     docker exec "$c" bash -c "ss -tln | grep -q ':${p} ' || iperf3 -s -p ${p} -D"
@@ -33,10 +33,10 @@ guardar_tc() {
 # PARTE A: Carga Variavel (L1 a L4) x (sem_qos vs com_qos)
 # ---------------------------------------------------------
 CENARIOS=(
-    "L1_leve:2M:2"
-    "L2_moderada:4M:4"
-    "L3_congestionada:6M:6"
-    "L4_saturada:8M:8"
+    "L1_leve:3M:2"
+    "L2_moderada:6M:4"
+    "L3_congestionada:9M:6"
+    "L4_saturada:12M:8"
 )
 
 for item in "${CENARIOS[@]}"; do
@@ -52,9 +52,9 @@ for item in "${CENARIOS[@]}"; do
             P_PING=$!
             docker exec mn.c_data iperf3 -c 172.20.20.13 -p 5201 -P "$tcp_p" -t "$DURACAO" -J > "${OUT}/${tag}_dados.json" &
             P1=$!
-            docker exec mn.c_video iperf3 -c 172.20.20.12 -u -p 5004 -b "$vid_bw" -t "$DURACAO" -J > "${OUT}/${tag}_video.json" &
+            docker exec mn.c_video iperf3 -c 172.20.20.12 -u -p 8554 -b "$vid_bw" -t "$DURACAO" -J > "${OUT}/${tag}_video.json" &
             P2=$!
-            docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 10000 -b 80K -l 160 -t "$DURACAO" -J > "${OUT}/${tag}_voip.json" &
+            docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 16384 -b 80K -l 160 -t "$DURACAO" -J > "${OUT}/${tag}_voip.json" &
             P3=$!
 
             wait "$P1" "$P2" "$P3"
@@ -65,16 +65,16 @@ for item in "${CENARIOS[@]}"; do
 done
 
 # ---------------------------------------------------------
-# PARTE B: Validacao do Policer VoIP (3 Mbit/s > limite 1 Mbit/s)
+# PARTE B: Validacao do Policer VoIP (2 Mbit/s > limite 512 kbit/s)
 # ---------------------------------------------------------
 for r in $(seq 1 3); do
     tag="policer_voip_r${r}"
-    echo "[Parte B] $tag (VoIP a 3M vs limite 1M)"
+    echo "[Parte B] $tag (VoIP a 2M vs limite 512k)"
     docker exec -i mn.vnf_qos bash -s -- com_qos < vnfs/vnf_qos.sh >/dev/null
 
     docker exec mn.c_data iperf3 -c 172.20.20.13 -p 5201 -P 4 -t 10 -J > "${OUT}/${tag}_dados.json" &
     P1=$!
-    docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 10000 -b 3M -l 160 -t 10 -J > "${OUT}/${tag}_voip.json" &
+    docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 16384 -b 2M -l 160 -t 10 -J > "${OUT}/${tag}_voip.json" &
     P2=$!
     wait "$P1" "$P2"
     guardar_tc "${OUT}/${tag}_tc.txt"
@@ -97,9 +97,9 @@ for modo in sem_qos com_qos; do
         P_PING=$!
         docker exec mn.c_data iperf3 -c 172.20.20.13 -p 5201 -P 4 -t "$DURACAO" -J > "${OUT}/${tag}_dados.json" &
         P1=$!
-        docker exec mn.c_video iperf3 -c 172.20.20.12 -u -p 5004 -b 4M -t "$DURACAO" -J > "${OUT}/${tag}_video.json" &
+        docker exec mn.c_video iperf3 -c 172.20.20.12 -u -p 8554 -b 6M -t "$DURACAO" -J > "${OUT}/${tag}_video.json" &
         P2=$!
-        docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 10000 -b 80K -l 160 -t "$DURACAO" -J > "${OUT}/${tag}_voip.json" &
+        docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 16384 -b 80K -l 160 -t "$DURACAO" -J > "${OUT}/${tag}_voip.json" &
         P3=$!
 
         wait "$P1" "$P2" "$P3"
@@ -133,12 +133,12 @@ echo "[Parte D] Validacao ACL"
 } > "${OUT}/acl_validacao.txt"
 
 # ---------------------------------------------------------
-# PARTE E: Otimizacao HTB (3 perfis sob carga L3: Video 6M + TCP 6x)
+# PARTE E: Otimizacao HTB (3 perfis sob carga L3: Video 9M + TCP 6x)
 # ---------------------------------------------------------
 PERFIS=(
-    "P1_base:5mbit:9mbit:2mbit:9500kbit"
-    "P2_multimedia:6mbit:8500kbit:1500kbit:8500kbit"
-    "P3_equilibrado:4mbit:7500kbit:3500kbit:9500kbit"
+    "P1_base:6mbit:12mbit:3mbit:14mbit"
+    "P2_multimedia:9mbit:12mbit:2mbit:12mbit"
+    "P3_equilibrado:5mbit:10mbit:5mbit:14mbit"
 )
 
 for perf in "${PERFIS[@]}"; do
@@ -155,9 +155,9 @@ for perf in "${PERFIS[@]}"; do
         P_PING=$!
         docker exec mn.c_data iperf3 -c 172.20.20.13 -p 5201 -P 6 -t "$DURACAO" -J > "${OUT}/${tag}_dados.json" &
         P1=$!
-        docker exec mn.c_video iperf3 -c 172.20.20.12 -u -p 5004 -b 6M -t "$DURACAO" -J > "${OUT}/${tag}_video.json" &
+        docker exec mn.c_video iperf3 -c 172.20.20.12 -u -p 8554 -b 9M -t "$DURACAO" -J > "${OUT}/${tag}_video.json" &
         P2=$!
-        docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 10000 -b 80K -l 160 -t "$DURACAO" -J > "${OUT}/${tag}_voip.json" &
+        docker exec mn.c_voip iperf3 -c 172.20.20.11 -u -p 16384 -b 80K -l 160 -t "$DURACAO" -J > "${OUT}/${tag}_voip.json" &
         P3=$!
 
         wait "$P1" "$P2" "$P3"

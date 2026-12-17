@@ -150,7 +150,7 @@ escrever_csv(f"{TAB_DIR}/tabela_carga.csv", rows_carga)
 
 # 2. Tabela Policer
 r_pol = agregar_grupo("policer_voip")
-escrever_csv(f"{TAB_DIR}/tabela_policer.csv", [{"teste": "voip_3M_vs_1M", **r_pol}])
+escrever_csv(f"{TAB_DIR}/tabela_policer.csv", [{"teste": "voip_2M_vs_512k", **r_pol}])
 
 # 3. Tabela WAN
 rows_wan = []
@@ -178,7 +178,7 @@ com_rtt = [next(r["rtt_ms"] for r in rows_carga if r["cenario"] == c and r["modo
 com_ci = [next(r["rtt_ms_ci"] for r in rows_carga if r["cenario"] == c and r["modo"] == "com_qos") for c in cenarios]
 
 plt.figure(figsize=(7.5, 4.5))
-plt.errorbar(x - 0.05, sem_rtt, yerr=sem_ci, fmt="-o", capsize=4, label="Sem QoS (TBF 9.5 Mbit/s)", color="#d62728")
+plt.errorbar(x - 0.05, sem_rtt, yerr=sem_ci, fmt="-o", capsize=4, label="Sem QoS (TBF 14 Mbit/s)", color="#d62728")
 plt.errorbar(x + 0.05, com_rtt, yerr=com_ci, fmt="-s", capsize=4, label="Com QoS (HTB + DiffServ)", color="#1f77b4")
 plt.xticks(x, labels_c)
 plt.ylabel("Latencia RTT Media (ms)")
@@ -201,7 +201,7 @@ for idx, (modo, offset, hatch) in enumerate([("sem_qos", -w / 2, "//"), ("com_qo
     ax.bar(x + offset, vid_v, w, bottom=voip_v, label=f"Video ({lbl_suf})", color="#ff7f0e", hatch=hatch, edgecolor="black")
     ax.bar(x + offset, tcp_v, w, bottom=voip_v + vid_v, label=f"Dados TCP ({lbl_suf})", color="#1f77b4", hatch=hatch, edgecolor="black")
 
-ax.axhline(9.5, color="red", linestyle=":", linewidth=1.2, label="Capacidade Gargalo (9.5 Mbit/s)")
+ax.axhline(14, color="red", linestyle=":", linewidth=1.2, label="Capacidade Gargalo (14 Mbit/s)")
 ax.set_xticks(x)
 ax.set_xticklabels(labels_c)
 ax.set_ylabel("Debito Efetivo Recebido (Mbit/s)")
@@ -229,7 +229,7 @@ plt.close()
 
 # Fig 4: Otimizacao HTB (Trade-off Video vs TCP vs RTT)
 xp = np.arange(len(perfis))
-labels_p = ["P1 Base\n(5M/2M)", "P2 Multimedia\n(6M/1.5M)", "P3 Equilibrado\n(4M/3.5M)"]
+labels_p = ["P1 Base\n(6M/3M)", "P2 Multimedia\n(9M/2M)", "P3 Equilibrado\n(5M/5M)"]
 vid_p = [r["video_mbps"] for r in rows_htb]
 tcp_p = [r["tcp_mbps"] for r in rows_htb]
 rtt_p = [r["rtt_ms"] for r in rows_htb]
@@ -240,7 +240,7 @@ ax1.bar(xp + w / 2, tcp_p, w, label="Dados TCP Recebido (Mbit/s)", color="#1f77b
 ax1.set_xticks(xp)
 ax1.set_xticklabels(labels_p)
 ax1.set_ylabel("Debito Recebido (Mbit/s)")
-ax1.set_ylim(0, 8)
+ax1.set_ylim(0, 12)
 ax2 = ax1.twinx()
 ax2.plot(xp, rtt_p, "-o", color="#2ca02c", linewidth=2, label="RTT Sondas ICMP (ms)")
 ax2.set_ylabel("RTT Sondas ICMP (ms)", color="#2ca02c")
