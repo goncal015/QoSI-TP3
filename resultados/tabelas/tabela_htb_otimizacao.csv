@@ -1,0 +1,4 @@
+perfil,rtt_ms,rtt_ms_ci,rtt_mdev_ms,rtt_mdev_ms_ci,voip_mbps,voip_mbps_ci,voip_sent_mbps,voip_sent_mbps_ci,voip_jitter_ms,voip_jitter_ms_ci,voip_loss_pct,voip_loss_pct_ci,video_mbps,video_mbps_ci,video_jitter_ms,video_jitter_ms_ci,video_loss_pct,video_loss_pct_ci,tcp_mbps,tcp_mbps_ci,qdisc_drops,qdisc_drops_ci,policer_drops,policer_drops_ci
+P1_base,20.21,0.034,0.134,0.011,0.08,0.0,0.08,0.0,0.064,0.026,0.0,0.0,9.0,0.0,0.528,0.165,0.0,0.0,3.486,1.471,421.333,6.232,0.0,0.0
+P2_multimedia,20.187,0.022,0.078,0.012,0.08,0.0,0.08,0.0,0.076,0.023,0.0,0.0,9.0,0.0,0.128,0.025,0.0,0.0,4.212,0.025,422.0,4.933,0.0,0.0
+P3_equilibrado,20.192,0.017,0.083,0.011,0.08,0.0,0.08,0.0,0.072,0.028,0.0,0.0,8.658,0.004,0.8,0.144,3.798,0.039,4.652,0.01,827.667,9.887,0.0,0.0

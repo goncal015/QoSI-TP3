@@ -1,0 +1,67 @@
+=== CLASSES ===
+class htb 1:1 root rate 14Mbit ceil 14Mbit burst 1600b cburst 1600b 
+ Sent 27200031 bytes 19162 pkt (dropped 0, overlimits 6417 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 6462 borrowed: 0 giants: 0
+ tokens: 13696 ctokens: 13696
+
+class htb 1:100 parent 1:1 leaf 100: prio 0 rate 512Kbit ceil 512Kbit burst 1600b cburst 1600b 
+ Sent 196872 bytes 1014 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 1014 borrowed: 0 giants: 0
+ tokens: 341308 ctokens: 341308
+
+class htb 1:200 parent 1:1 leaf 200: prio 1 rate 6Mbit ceil 12Mbit burst 1600b cburst 1600b 
+ Sent 20490526 bytes 13753 pkt (dropped 0, overlimits 8874 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 7566 borrowed: 6187 giants: 0
+ tokens: -29905 ctokens: -10512
+
+class htb 1:300 parent 1:1 leaf 300: prio 2 rate 3Mbit ceil 14Mbit burst 1600b cburst 1600b 
+ Sent 6512633 bytes 4395 pkt (dropped 0, overlimits 873 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 3329 borrowed: 275 giants: 0
+ tokens: 63917 ctokens: 13696
+
+class fq_codel 200:3e6 parent 200: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit -50 count 46 lastcount 33 ldelay 26.4ms
+class fq_codel 300:1cd parent 300: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit 1024 count 4 lastcount 1 ldelay 4us
+class fq_codel 300:265 parent 300: 
+ (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  deficit 1428 count 0 lastcount 0 ldelay 2us
+=== QDISCS ===
+qdisc htb 1: root refcnt 9 r2q 10 default 0x300 direct_packets_stat 0 direct_qlen 1000
+ Sent 27200031 bytes 19162 pkt (dropped 2453, overlimits 16164 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 100: parent 1:100 limit 20p
+ Sent 196872 bytes 1014 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc fq_codel 200: parent 1:200 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 20490526 bytes 13753 pkt (dropped 1786, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 1490 drop_overlimit 0 new_flow_count 1 ecn_mark 0
+  new_flows_len 0 old_flows_len 1
+qdisc fq_codel 300: parent 1:300 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+ Sent 6512633 bytes 4395 pkt (dropped 667, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  maxpacket 3028 drop_overlimit 0 new_flow_count 546 ecn_mark 0
+  new_flows_len 0 old_flows_len 2
+=== FILTERS ===
+filter protocol ip pref 1 u32 chain 0 
+filter protocol ip pref 1 u32 chain 0 fh 800: ht divisor 1 
+filter protocol ip pref 1 u32 chain 0 fh 800::800 order 2048 key ht 800 bkt 0 flowid 1:100 not_in_hw  (rule hit 20824 success 1014)
+  match 00b80000/00fc0000 at 0 (success 1014 ) 
+ police 0x2 rate 512Kbit burst 8Kb mtu 2Kb action drop overhead 0b 
+	ref 1 bind 1  installed 16 sec used 1 sec firstused 16 sec
+
+ Sent 196872 bytes 1014 pkts (dropped 0, overlimits 0) 
+filter protocol ip pref 2 u32 chain 0 
+filter protocol ip pref 2 u32 chain 0 fh 801: ht divisor 1 
+filter protocol ip pref 2 u32 chain 0 fh 801::800 order 2048 key ht 801 bkt 0 flowid 1:200 not_in_hw  (rule hit 19810 success 15539)
+  match 00880000/00fc0000 at 0 (success 15539 ) 

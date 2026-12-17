@@ -161,15 +161,15 @@ try:
     rota(r_isp, '172.20.10.0/24', '10.10.3.1')
     rota(r_core, '172.20.10.0/24', '10.10.4.1')
 
-    # Ligacao de acesso: 10 Mbit/s
+    # Ligacao de acesso: 15 Mbit/s (vnf_qos limita a 14 Mbit/s)
     for no, interface in [
         (vnf_qos, 'vnf_qos-eth1'),
         (r_isp, 'r_isp-eth0')
     ]:
         no.cmd(
             f'tc qdisc replace dev {interface} '
-            'root tbf rate 10mbit '
-            'burst 32kbit latency 50ms'
+            'root tbf rate 15mbit '
+            'burst 48kbit latency 50ms'
         )
 
     # Rede de nucleo: 100 Mbit/s e 10 ms

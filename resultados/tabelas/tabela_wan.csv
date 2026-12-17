@@ -1,0 +1,3 @@
+cenario,modo,rtt_ms,rtt_ms_ci,rtt_mdev_ms,rtt_mdev_ms_ci,voip_mbps,voip_mbps_ci,voip_sent_mbps,voip_sent_mbps_ci,voip_jitter_ms,voip_jitter_ms_ci,voip_loss_pct,voip_loss_pct_ci,video_mbps,video_mbps_ci,video_jitter_ms,video_jitter_ms_ci,video_loss_pct,video_loss_pct_ci,tcp_mbps,tcp_mbps_ci,qdisc_drops,qdisc_drops_ci,policer_drops,policer_drops_ci
+WAN_bidirecional_netem,sem_qos,105.843,32.269,42.341,25.189,0.08,0.0,0.08,0.0,7.144,1.503,0.675,0.184,5.936,0.003,2.133,0.17,1.068,0.044,6.407,0.355,0.0,0.0,0.0,0.0
+WAN_bidirecional_netem,com_qos,53.141,0.25,3.065,0.367,0.079,0.0,0.08,0.0,1.872,0.291,0.853,0.121,5.942,0.006,1.807,0.178,0.97,0.107,6.449,0.112,54.333,9.887,0.0,0.0

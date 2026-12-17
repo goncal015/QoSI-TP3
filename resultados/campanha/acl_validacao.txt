@@ -1,0 +1,30 @@
+=== ANTES ===
+table inet acl {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ip saddr 172.20.10.14 counter packets 0 bytes 0 drop
+		ct state established,related counter packets 934440 bytes 1311603467 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 udp dport 16384-16483 counter packets 49 bytes 1568 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 tcp dport 16384 counter packets 49 bytes 2940 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 udp dport 8554 counter packets 46 bytes 1472 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 tcp dport 8554 counter packets 46 bytes 2760 accept
+		ip saddr 172.20.10.13 ip daddr 172.20.20.13 tcp dport 5201 counter packets 284 bytes 17040 accept
+		ip saddr { 172.20.10.11, 172.20.10.12, 172.20.10.13 } ip daddr 172.20.20.0/24 ip protocol 1 counter packets 46 bytes 3864 accept
+		counter packets 0 bytes 0 drop
+	}
+}
+=== DEPOIS ===
+table inet acl {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ip saddr 172.20.10.14 counter packets 3 bytes 252 drop
+		ct state established,related counter packets 934445 bytes 1311603887 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 udp dport 16384-16483 counter packets 49 bytes 1568 accept
+		ip saddr 172.20.10.11 ip daddr 172.20.20.11 tcp dport 16384 counter packets 49 bytes 2940 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 udp dport 8554 counter packets 46 bytes 1472 accept
+		ip saddr 172.20.10.12 ip daddr 172.20.20.12 tcp dport 8554 counter packets 46 bytes 2760 accept
+		ip saddr 172.20.10.13 ip daddr 172.20.20.13 tcp dport 5201 counter packets 284 bytes 17040 accept
+		ip saddr { 172.20.10.11, 172.20.10.12, 172.20.10.13 } ip daddr 172.20.20.0/24 ip protocol 1 counter packets 47 bytes 3948 accept
+		counter packets 2 bytes 93 drop
+	}
+}
